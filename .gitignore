@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS
+.DS_Store
+__MACOSX/
+._*
+
+# PyCharm
+.idea/
+
+# Python-omgeving
+.venv/
+venv/
+
+# Gevoelige bestanden
+.env
+*.key

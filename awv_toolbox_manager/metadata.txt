@@ -1,0 +1,10 @@
+[general]
+name=AWV Toolbox Manager
+qgisMinimumVersion=4.0
+description=Controleert op nieuwe AWV toolbox-releases via een instelbare manifest-URL.
+version=0.1.0
+author=Davy Meeus
+email=davy.meeus@mow.vlaanderen.be
+about=Prototype voor publieke of private releasebronnen; geen automatische code-installatie.
+category=Plugins
+experimental=True
