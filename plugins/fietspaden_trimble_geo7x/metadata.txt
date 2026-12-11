@@ -1,0 +1,9 @@
+[general]
+name=Fietspaden Trimble Geo 7X
+qgisMinimumVersion=4.0
+description=Schrijft Trimble-fietspaden naar een GeoPackage-doellaag en exporteert CSV in Lambert 72.
+version=1.0.0
+author=Davy Meeus
+email=davy.meeus@mow.vlaanderen.be
+category=Vector
+about=Verwerking van fietspadmetingen met datumfilter en CSV-export.
