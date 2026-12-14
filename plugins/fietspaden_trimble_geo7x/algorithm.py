@@ -539,6 +539,12 @@ class FietspadenAlgorithm(QgsProcessingAlgorithm):
                 )
             }
 
+            # -----------------------------------------------------------------
+            # Opnamedatum omzetten naar DD/MM/YYYY voor CSV-export
+            # -----------------------------------------------------------------
+
+            row['opnamedatum'] = opname.strftime('%d-%m-%Y')
+
             # =================================================================
             # 7.10 BEGIN- EN EINDCOORDINATEN BEPALEN
             # =================================================================
