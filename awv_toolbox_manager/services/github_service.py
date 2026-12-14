@@ -7,7 +7,7 @@ import json
 from qgis.PyQt.QtCore import QUrl
 from qgis.PyQt.QtNetwork import QNetworkRequest
 from qgis.core import QgsNetworkAccessManager
-from ..utils.version_utils import valid_url
+from awv_toolbox_manager.utils.version_utils import valid_url
 
 
 class GitHubService:

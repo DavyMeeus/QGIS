@@ -2,7 +2,7 @@
 
 Installatie van nieuwe releases is nog bewust niet geimplementeerd.
 """
-from ..utils.version_utils import VERSION, version_tuple
+from awv_toolbox_manager.utils.version_utils import VERSION, version_tuple
 
 
 def describe_release(data):

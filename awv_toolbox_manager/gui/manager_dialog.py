@@ -8,7 +8,7 @@ from qgis.PyQt.QtWidgets import (
     QPushButton, QCheckBox, QMessageBox, QTabWidget, QWidget,
     QTableWidget, QTableWidgetItem, QHeaderView,
 )
-from ..utils.version_utils import VERSION, PREFIX, DEFAULT_CATALOG, valid_url
+from awv_toolbox_manager.utils.version_utils import VERSION, PREFIX, DEFAULT_CATALOG, valid_url
 
 
 class ManagerDialog(QDialog):
