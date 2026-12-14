@@ -24,4 +24,3 @@ OPNAMEDATU -> opnamedatum
 De geometrie wordt getransformeerd naar het CRS van de GeoPackage-laag.
 De CSV-export blijft beschikbaar met datumfilter en Lambert 72-coordinaten.
 LET OP: objecten worden toegevoegd, niet overschreven. Maak eerst een reservekopie.
-Niet getest in een draaiende QGIS 4-installatie.
