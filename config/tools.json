@@ -1,0 +1,16 @@
+{
+  "tools": [
+    {
+      "id": "fietspaden_trimble_geo7x",
+      "name": "Fietspaden Trimble Geo7X",
+      "type": "plugin",
+      "version": "1.0.0"
+    },
+    {
+      "id": "geojson_to_geopackage",
+      "name": "GeoJSON naar GeoPackage",
+      "type": "plugin",
+      "version": "1.0.0"
+    }
+  ]
+}
