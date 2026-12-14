@@ -15,6 +15,7 @@ from .gui.manager_dialog import ManagerDialog
 from .services.github_service import GitHubService
 from .services.catalog_service import parse_catalog
 from .services.update_service import describe_release
+from .services.installation_service import display_status
 from .utils.version_utils import PREFIX, DEFAULT_CATALOG
 
 
@@ -55,7 +56,7 @@ class AWVToolboxManager:
                                self.iface.mainWindow())
         self.dialog = dialog
         dialog.finished.connect(self._dialog_closed)
-        dialog.render_tools(self.tools)
+        dialog.render_tools(self.tools, display_status)
         dialog.show()
         self.check_catalog()
 
@@ -91,7 +92,7 @@ class AWVToolboxManager:
             if kind == 'catalog':
                 self.tools = parse_catalog(data)
                 if self.dialog:
-                    self.dialog.render_tools(self.tools)
+                    self.dialog.render_tools(self.tools, display_status)
                 self.notify(f'GitHub-catalogus geladen: {len(self.tools)} tools.', Qgis.Success)
             elif kind == 'release':
                 message, current = describe_release(data)

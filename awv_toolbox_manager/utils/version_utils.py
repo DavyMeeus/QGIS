@@ -2,7 +2,7 @@
 import re
 from urllib.parse import urlparse
 
-VERSION = '0.2.1'
+VERSION = '0.2.2'
 PREFIX = 'awv_toolbox_manager/'
 DEFAULT_CATALOG = 'https://raw.githubusercontent.com/DavyMeeus/QGIS/main/config/tools.json'
 

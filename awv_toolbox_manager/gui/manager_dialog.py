@@ -8,7 +8,7 @@ from qgis.PyQt.QtWidgets import (
     QPushButton, QCheckBox, QMessageBox, QTabWidget, QWidget,
     QTableWidget, QTableWidgetItem, QHeaderView,
 )
-from awv_toolbox_manager.utils.version_utils import VERSION, PREFIX, DEFAULT_CATALOG, valid_url
+from ..utils.version_utils import VERSION, PREFIX, DEFAULT_CATALOG, valid_url
 
 
 class ManagerDialog(QDialog):
@@ -81,11 +81,11 @@ class ManagerDialog(QDialog):
         if self.save_settings():
             self.check_callback()
 
-    def render_tools(self, tools):
+    def render_tools(self, tools, status_fn):
         """Toon uitsluitend gevalideerde catalogusgegevens."""
         self.table.setRowCount(len(tools))
         for row, tool in enumerate(tools):
-            for col, value in enumerate((tool['name'], tool['type'], tool['version'], 'In catalogus')):
+            for col, value in enumerate((tool['name'], tool['type'], tool['version'], status_fn(tool))):
                 item = QTableWidgetItem(value)
                 item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 self.table.setItem(row, col, item)

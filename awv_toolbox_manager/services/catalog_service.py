@@ -4,7 +4,7 @@ De catalogus is uitsluitend metadata. Deze module installeert of voert
 geen code van GitHub uit.
 """
 import re
-from awv_toolbox_manager.utils.version_utils import version_tuple
+from ..utils.version_utils import version_tuple
 
 
 def parse_catalog(data):
