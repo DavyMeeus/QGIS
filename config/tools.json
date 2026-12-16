@@ -4,10 +4,10 @@
       "id": "fietspaden_trimble_geo7x",
       "name": "Fietspaden Trimble Geo7X",
       "type": "plugin",
-      "version": "1.1.0",
-      "release_url": "https://github.com/DavyMeeus/QGIS/releases/download/fietspaden-v1.1.0/fietspaden_trimble_geo7x.zip",
-      "sha256": "0ffac0bc0de18a6fba19bc27426ad1ea6a9eae572bff8e7d617bf2a2156f8072"
-    },
+      "version": "1.1.1",
+      "release_url": "https://github.com/DavyMeeus/QGIS/releases/download/fietspaden-v1.1.1/fietspaden_trimble_geo7x_v1.1.1.zip",
+      "sha256": "ab8a869150069d6d005b38c93e34c60f91c9f063e0106d6cff795ceffdb0e5a5"
+},
     {
       "id": "geojson_to_geopackage",
       "name": "GeoJSON naar GeoPackage",
