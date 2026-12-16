@@ -20,7 +20,7 @@ class ManagerDialog(QDialog):
         self.check_callback = check_callback
         self.download_callback = download_callback
         self.setWindowTitle('AWV Toolbox Manager ' + VERSION)
-        self.resize(900, 480)
+        self.resize(1100, 520)
         root = QVBoxLayout(self)
         tabs = QTabWidget()
         root.addWidget(tabs)
@@ -30,8 +30,7 @@ class ManagerDialog(QDialog):
         tl.addWidget(QLabel('Tools uit GitHub. Installatie is nog niet beschikbaar.'))
         self.table = QTableWidget(0, 5)
         self.table.setHorizontalHeaderLabels(['Naam', 'Type', 'Versie', 'Status', 'Actie'])
-        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
+        self.table.horizontalHeader().setStretchLastSection(False)
         tl.addWidget(self.table)
         refresh = QPushButton('Catalogus ophalen van GitHub')
         refresh.clicked.connect(refresh_callback)
@@ -83,17 +82,63 @@ class ManagerDialog(QDialog):
             self.check_callback()
 
     def render_tools(self, tools, status_fn):
-        """Toon uitsluitend gevalideerde catalogusgegevens."""
+        """Toon toolstatus en maak alleen geldige installaties beschikbaar.
+
+        Kolommen Naam, Type en Versie passen zich aan de inhoud aan.
+        Status krijgt de resterende ruimte; Actie heeft een vaste breedte.
+        """
+        from ..services.installation_service import inspect_plugin
+        from ..utils.version_utils import version_tuple
+
         self.table.setRowCount(len(tools))
         for row, tool in enumerate(tools):
-            for col, value in enumerate((tool['name'], tool['type'], tool['version'], status_fn(tool))):
-                item = QTableWidgetItem(value)
+            status = status_fn(tool)
+            values = (tool['name'], tool['type'], tool['version'], status)
+            for col, value in enumerate(values):
+                item = QTableWidgetItem(str(value))
                 item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 self.table.setItem(row, col, item)
-            # Downloaden is niet installeren: de bestaande plugin blijft intact.
-            available = bool(tool.get('release_url') and tool.get('sha256'))
-            button = QPushButton('Bijwerken na afsluiten' if available else 'Geen release')
-            button.setEnabled(available)
-            if available:
-                button.clicked.connect(lambda checked=False, item=tool: self.download_callback(item))
+
+            has_release = bool(tool.get('release_url') and tool.get('sha256'))
+            # Alleen plugins kunnen via deze workflow worden bijgewerkt.
+            is_plugin = tool.get('type') == 'plugin'
+            info = inspect_plugin(tool['id']) if is_plugin else None
+            is_symlink = bool(info and info['symlink'])
+            is_installed = bool(info and info['status'] == 'aanwezig')
+            update_available = bool(
+                is_installed and version_tuple(info['version'])
+                < version_tuple(tool['version'])
+            )
+            can_install = is_plugin and not is_installed and bool(info and info['status'] == 'ontbreekt')
+            enabled = has_release and not is_symlink and (update_available or can_install)
+
+            if is_symlink:
+                label = 'Ontwikkelkoppeling'
+            elif is_installed and not update_available:
+                label = 'Actueel' if version_tuple(info['version']) == version_tuple(tool['version']) else 'Lokaal nieuwer'
+            elif not has_release:
+                label = 'Geen release'
+            elif update_available:
+                label = 'Bijwerken na afsluiten'
+            elif can_install:
+                label = 'Installeren na afsluiten'
+            else:
+                label = 'Controle nodig'
+
+            button = QPushButton(label)
+            button.setEnabled(enabled)
+            if enabled:
+                button.clicked.connect(
+                    lambda checked=False, item=tool: self.download_callback(item)
+                )
             self.table.setCellWidget(row, 4, button)
+
+        # De laatste kolom bevat widgets: ResizeToContents meet die niet
+        # altijd goed. Daarom krijgt Actie een vaste, leesbare breedte.
+        header = self.table.horizontalHeader()
+        for col in (0, 1, 2):
+            header.setSectionResizeMode(col, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(4, QHeaderView.ResizeMode.Fixed)
+        self.table.setColumnWidth(4, 205)
+        header.setStretchLastSection(False)
