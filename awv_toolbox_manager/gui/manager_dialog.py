@@ -82,13 +82,46 @@ class ManagerDialog(QDialog):
             self.check_callback()
 
     def render_tools(self, tools, status_fn):
-        """Toon uitsluitend gevalideerde catalogusgegevens."""
+        """
+        Toont de beschikbare tools in het beheerscherm.
+
+        De installatiestatus wordt bepaald door
+        installation_service.py.
+        """
+
         self.table.setRowCount(len(tools))
+
         for row, tool in enumerate(tools):
-            for col, value in enumerate((tool['name'], tool['type'], tool['version'], status_fn(tool))):
+
+            values = (
+                tool["name"],
+                tool["type"],
+                tool["version"],
+                status_fn(tool)
+            )
+
+            for col, value in enumerate(values):
                 item = QTableWidgetItem(value)
-                item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
-                self.table.setItem(row, col, item)
-            button = QPushButton('Installeren (binnenkort)')
+
+                item.setFlags(
+                    item.flags()
+                    & ~Qt.ItemFlag.ItemIsEditable
+                )
+
+                self.table.setItem(
+                    row,
+                    col,
+                    item
+                )
+
+            button = QPushButton(
+                "Installeren (binnenkort)"
+            )
+
             button.setEnabled(False)
-            self.table.setCellWidget(row, 4, button)
+
+            self.table.setCellWidget(
+                row,
+                4,
+                button
+            )
