@@ -13,6 +13,7 @@ from qgis.PyQt.QtGui import QAction
 from qgis.core import Qgis, QgsMessageLog
 from .gui.manager_dialog import ManagerDialog
 from .services.github_service import GitHubService
+from .services.release_download_service import ReleaseDownloadService
 from .services.catalog_service import parse_catalog
 from .services.update_service import describe_release
 from .services.installation_service import display_status
@@ -25,6 +26,7 @@ class AWVToolboxManager:
         self.iface = iface
         self.settings = QSettings()
         self.github = GitHubService()
+        self.downloader = ReleaseDownloadService()
         self.action = None
         self.dialog = None
         self.tools = []
@@ -42,6 +44,7 @@ class AWVToolboxManager:
         if self.action:
             self.iface.removePluginMenu('AWV Toolbox', self.action)
         self.github.stop()
+        self.downloader.stop()
         if self.dialog:
             self.dialog.close()
             self.dialog = None
@@ -53,7 +56,7 @@ class AWVToolboxManager:
             self.dialog.activateWindow()
             return
         dialog = ManagerDialog(self.settings, self.check_catalog, self.check_all,
-                               self.iface.mainWindow())
+                               self.download_tool, self.iface.mainWindow())
         self.dialog = dialog
         dialog.finished.connect(self._dialog_closed)
         dialog.render_tools(self.tools, display_status)
@@ -99,3 +102,22 @@ class AWVToolboxManager:
                 self.notify(message, Qgis.Success if current else Qgis.Info)
         except (ValueError, TypeError) as exc:
             self.notify(kind + ': ongeldig manifest: ' + str(exc), Qgis.Warning)
+
+    def download_tool(self, tool):
+        """Vraag toestemming voor download, zonder installatie of update."""
+        from qgis.PyQt.QtWidgets import QMessageBox
+        answer = QMessageBox.question(
+            self.dialog, 'GitHub Release downloaden',
+            f"ZIP voor {tool['name']} ({tool['version']}) downloaden en controleren?\n"
+            'De geïnstalleerde plugin wordt niet gewijzigd.',
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        self.downloader.download(tool, self._download_finished)
+
+    def _download_finished(self, tool_id, path, error):
+        """Meld waar het gevalideerde pakket tijdelijk is opgeslagen."""
+        if error:
+            self.notify(f'{tool_id}: download mislukt: {error}', Qgis.Warning)
+        else:
+            self.notify(f'{tool_id}: ZIP gecontroleerd en opgeslagen: {path}', Qgis.Success)

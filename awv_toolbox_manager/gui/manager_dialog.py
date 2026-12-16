@@ -13,11 +13,12 @@ from ..utils.version_utils import VERSION, PREFIX, DEFAULT_CATALOG, valid_url
 
 class ManagerDialog(QDialog):
     """Toon toolmetadata; installatieknoppen blijven uitgeschakeld."""
-    def __init__(self, settings, refresh_callback, check_callback, parent=None):
+    def __init__(self, settings, refresh_callback, check_callback, download_callback, parent=None):
         super().__init__(parent)
         self.settings = settings
         self.refresh_callback = refresh_callback
         self.check_callback = check_callback
+        self.download_callback = download_callback
         self.setWindowTitle('AWV Toolbox Manager ' + VERSION)
         self.resize(900, 480)
         root = QVBoxLayout(self)
@@ -82,46 +83,17 @@ class ManagerDialog(QDialog):
             self.check_callback()
 
     def render_tools(self, tools, status_fn):
-        """
-        Toont de beschikbare tools in het beheerscherm.
-
-        De installatiestatus wordt bepaald door
-        installation_service.py.
-        """
-
+        """Toon uitsluitend gevalideerde catalogusgegevens."""
         self.table.setRowCount(len(tools))
-
         for row, tool in enumerate(tools):
-
-            values = (
-                tool["name"],
-                tool["type"],
-                tool["version"],
-                status_fn(tool)
-            )
-
-            for col, value in enumerate(values):
+            for col, value in enumerate((tool['name'], tool['type'], tool['version'], status_fn(tool))):
                 item = QTableWidgetItem(value)
-
-                item.setFlags(
-                    item.flags()
-                    & ~Qt.ItemFlag.ItemIsEditable
-                )
-
-                self.table.setItem(
-                    row,
-                    col,
-                    item
-                )
-
-            button = QPushButton(
-                "Installeren (binnenkort)"
-            )
-
-            button.setEnabled(False)
-
-            self.table.setCellWidget(
-                row,
-                4,
-                button
-            )
+                item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+                self.table.setItem(row, col, item)
+            # Downloaden is niet installeren: de bestaande plugin blijft intact.
+            available = bool(tool.get('release_url') and tool.get('sha256'))
+            button = QPushButton('ZIP downloaden' if available else 'Geen release')
+            button.setEnabled(available)
+            if available:
+                button.clicked.connect(lambda checked=False, item=tool: self.download_callback(item))
+            self.table.setCellWidget(row, 4, button)
