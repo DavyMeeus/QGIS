@@ -30,8 +30,41 @@ class ManagerDialog(QDialog):
         tl.addWidget(QLabel('Tools uit GitHub. Installatie is nog niet beschikbaar.'))
         self.table = QTableWidget(0, 5)
         self.table.setHorizontalHeaderLabels(['Naam', 'Type', 'Versie', 'Status', 'Actie'])
-        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
+        # ============================================================
+        # TABEL - AUTOMATISCHE KOLOMBREEDTES
+        # ============================================================
+
+        header = self.table.horizontalHeader()
+
+        # Naam: automatisch aanpassen aan inhoud
+        header.setSectionResizeMode(
+            0, QHeaderView.ResizeMode.ResizeToContents
+        )
+
+        # Type: automatisch aanpassen
+        header.setSectionResizeMode(
+            1, QHeaderView.ResizeMode.ResizeToContents
+        )
+
+        # Versie: automatisch aanpassen
+        header.setSectionResizeMode(
+            2, QHeaderView.ResizeMode.ResizeToContents
+        )
+
+        # Status: beschikbare ruimte gebruiken
+        header.setSectionResizeMode(
+            3, QHeaderView.ResizeMode.Stretch
+        )
+
+        # Actie: breed genoeg voor de volledige knop
+        header.setSectionResizeMode(
+            4, QHeaderView.ResizeMode.Fixed
+        )
+
+        self.table.setColumnWidth(4, 180)
+
+        # Voorkom dat de laatste kolom automatisch uitrekt
+        header.setStretchLastSection(False)
         tl.addWidget(self.table)
         refresh = QPushButton('Catalogus ophalen van GitHub')
         refresh.clicked.connect(refresh_callback)
@@ -83,17 +116,97 @@ class ManagerDialog(QDialog):
             self.check_callback()
 
     def render_tools(self, tools, status_fn):
-        """Toon uitsluitend gevalideerde catalogusgegevens."""
+        """
+        Toont de beschikbare tools in de AWV Toolbox Manager.
+
+        Functionaliteiten:
+        - Toolgegevens weergeven.
+        - Lokale installatiestatus tonen.
+        - Downloadknoppen toevoegen.
+        - Kolombreedtes automatisch aanpassen.
+        """
+
+        # ========================================================
+        # 1. AANTAL RIJEN INSTELLEN
+        # ========================================================
+
         self.table.setRowCount(len(tools))
+
+        # ========================================================
+        # 2. TOOLS TOEVOEGEN
+        # ========================================================
+
         for row, tool in enumerate(tools):
-            for col, value in enumerate((tool['name'], tool['type'], tool['version'], status_fn(tool))):
-                item = QTableWidgetItem(value)
-                item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+
+            values = (
+                tool['name'],
+                tool['type'],
+                tool['version'],
+                status_fn(tool)
+            )
+
+            # Gegevens in de tabel plaatsen
+            for col, value in enumerate(values):
+                item = QTableWidgetItem(str(value))
+
+                # Voorkom dat gebruikers de waarden aanpassen
+                item.setFlags(
+                    item.flags() & ~Qt.ItemFlag.ItemIsEditable
+                )
+
                 self.table.setItem(row, col, item)
-            # Downloaden is niet installeren: de bestaande plugin blijft intact.
-            available = bool(tool.get('release_url') and tool.get('sha256'))
-            button = QPushButton('Update voorbereiden' if available else 'Geen release')
+
+            # ====================================================
+            # 3. ACTIEKNOP TOEVOEGEN
+            # ====================================================
+
+            available = bool(
+                tool.get('release_url')
+                and tool.get('sha256')
+            )
+
+            button = QPushButton(
+                'Update voorbereiden'
+                if available
+                else 'Geen release'
+            )
+
             button.setEnabled(available)
+
             if available:
-                button.clicked.connect(lambda checked=False, item=tool: self.download_callback(item))
+                button.clicked.connect(
+                    lambda checked=False, item=tool:
+                    self.download_callback(item)
+                )
+
             self.table.setCellWidget(row, 4, button)
+
+        # ========================================================
+        # 4. KOLOMBREEDTES INSTELLEN
+        # ========================================================
+
+        header = self.table.horizontalHeader()
+
+        # Naam, type en versie aanpassen aan inhoud
+        for col in (0, 1, 2):
+            header.setSectionResizeMode(
+                col,
+                QHeaderView.ResizeMode.ResizeToContents
+            )
+
+        # Status gebruikt de resterende ruimte
+        header.setSectionResizeMode(
+            3,
+            QHeaderView.ResizeMode.Stretch
+        )
+
+        # Actieknoppen krijgen een vaste breedte
+        header.setSectionResizeMode(
+            4,
+            QHeaderView.ResizeMode.Fixed
+        )
+
+        self.table.setColumnWidth(4, 180)
+
+        # Laat de laatste kolom niet automatisch uitrekken
+        header.setStretchLastSection(False)
