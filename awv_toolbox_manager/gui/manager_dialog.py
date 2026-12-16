@@ -92,7 +92,7 @@ class ManagerDialog(QDialog):
                 self.table.setItem(row, col, item)
             # Downloaden is niet installeren: de bestaande plugin blijft intact.
             available = bool(tool.get('release_url') and tool.get('sha256'))
-            button = QPushButton('ZIP downloaden' if available else 'Geen release')
+            button = QPushButton('Update voorbereiden' if available else 'Geen release')
             button.setEnabled(available)
             if available:
                 button.clicked.connect(lambda checked=False, item=tool: self.download_callback(item))
