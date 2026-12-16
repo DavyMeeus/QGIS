@@ -18,6 +18,7 @@ from .services.catalog_service import parse_catalog
 from .services.update_service import describe_release
 from .services.installation_service import display_status
 from .services.install_workflow import prepare_update
+from .services.auto_update_service import schedule_after_exit
 from .utils.version_utils import PREFIX, DEFAULT_CATALOG
 
 
@@ -31,12 +32,14 @@ class AWVToolboxManager:
         self.action = None
         self.dialog = None
         self.tools = []
+        self.pending_update = None
 
     def initGui(self):
         """Voeg AWV-menu toe en plan automatische updatecontrole."""
         self.action = QAction('AWV Toolbox beheren', self.iface.mainWindow())
         self.action.triggered.connect(self.show_dialog)
         self.iface.addPluginToMenu('AWV Toolbox', self.action)
+        self._show_previous_update_result()
         if self.settings.value(PREFIX + 'auto_check', True, type=bool):
             QTimer.singleShot(3000, self.check_all)
 
@@ -110,7 +113,8 @@ class AWVToolboxManager:
         answer = QMessageBox.question(
             self.dialog, 'GitHub Release downloaden',
             f"ZIP voor {tool['name']} ({tool['version']}) downloaden en controleren?\n"
-            'De geïnstalleerde plugin wordt niet gewijzigd.',
+            'Na controle wordt de update automatisch geïnstalleerd zodra QGIS volledig afsluit.\n'
+            'De oude versie wordt eerst als reservekopie bewaard. Nu doorgaan?',
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
         if answer != QMessageBox.StandardButton.Yes:
             return
@@ -127,9 +131,28 @@ class AWVToolboxManager:
                 return
             try:
                 job = prepare_update(tool, path)
-                self.notify(f'{tool_id}: update voorbereid. Opdracht: {job}', Qgis.Success)
+                result_path = schedule_after_exit(job)
+                self.pending_update = result_path
+                self.notify(f'{tool_id}: update gepland. Sluit QGIS volledig af; bij de volgende start is de nieuwe versie beschikbaar.', Qgis.Success)
             except Exception as exc:
                 self.notify(f'{tool_id}: voorbereiding mislukt: {exc}', Qgis.Warning)
             finally:
                 from pathlib import Path
                 Path(path).unlink(missing_ok=True)
+
+    def _show_previous_update_result(self):
+        """Lees de status van een vorige automatische update bij opstart."""
+        import json
+        from pathlib import Path
+        from qgis.core import QgsApplication
+        root = Path(QgsApplication.qgisSettingsDirPath()) / 'awv_pending_updates'
+        if not root.is_dir():
+            return
+        for result in root.glob('*/result.json'):
+            try:
+                data = json.loads(result.read_text(encoding='utf-8'))
+                self.notify(data.get('message', 'Update afgerond'),
+                            Qgis.Success if data.get('ok') else Qgis.Warning)
+                result.unlink()
+            except (OSError, ValueError):
+                pass
