@@ -17,6 +17,7 @@ from .services.release_download_service import ReleaseDownloadService
 from .services.catalog_service import parse_catalog
 from .services.update_service import describe_release
 from .services.installation_service import display_status
+from .services.install_workflow import prepare_update
 from .utils.version_utils import PREFIX, DEFAULT_CATALOG
 
 
@@ -120,4 +121,15 @@ class AWVToolboxManager:
         if error:
             self.notify(f'{tool_id}: download mislukt: {error}', Qgis.Warning)
         else:
-            self.notify(f'{tool_id}: ZIP gecontroleerd en opgeslagen: {path}', Qgis.Success)
+            tool = next((t for t in self.tools if t['id'] == tool_id), None)
+            if tool is None:
+                self.notify('Tool niet meer in catalogus; installatie niet voorbereid.', Qgis.Warning)
+                return
+            try:
+                job = prepare_update(tool, path)
+                self.notify(f'{tool_id}: update voorbereid. Opdracht: {job}', Qgis.Success)
+            except Exception as exc:
+                self.notify(f'{tool_id}: voorbereiding mislukt: {exc}', Qgis.Warning)
+            finally:
+                from pathlib import Path
+                Path(path).unlink(missing_ok=True)
