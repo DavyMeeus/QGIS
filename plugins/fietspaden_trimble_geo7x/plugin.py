@@ -36,8 +36,6 @@ from qgis.PyQt.QtWidgets import QAction
 
 from qgis.core import QgsApplication
 
-from .services.installation_service import display_status
-
 
 # =============================================================================
 # 2. GEDEELDE AWV-BIBLIOTHEEK BESCHIKBAAR MAKEN
