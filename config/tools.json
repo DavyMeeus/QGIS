@@ -9,10 +9,12 @@
       "sha256": "127704d58fd6d84c8fcfd2280dc00c4b7fab9d221a005c3725bd3f205d0afcbd"
 },
     {
-      "id": "geojson_to_geopackage",
-      "name": "GeoJSON naar GeoPackage",
+      "id": "awv_topology_checks",
+      "name": "Topologiecontrole",
       "type": "plugin",
-      "version": "1.0.0"
+      "version": "0.2.3",
+      "release_url": "https://github.com/DavyMeeus/QGIS/releases/download/topologie-v0.2.3/awv_topology_checks_v0.2.3.zip",
+      "sha256": "1879478c3bb3dc1af91785d1df5cbd6b91184eb5069fb03cea428bc60058e9d8"
     }
   ]
 }
