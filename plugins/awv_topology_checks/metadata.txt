@@ -1,0 +1,9 @@
+[general]
+name=AWV Topologiecontrole
+description=Automatische geometrieherkenning en afzonderlijke topologiecontroles met logging
+version=0.2.3
+qgisMinimumVersion=4.0
+author=Davy Meeus
+category=Vector
+icon=icon.png
+experimental=True

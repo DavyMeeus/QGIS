@@ -1,0 +1,12 @@
+[general]
+name=Export Non Empty GeoJSON
+description=Exporteert een vectorlaag naar JSON met XYZ-geometrie en enkel niet-lege velden; controleert alleen assetId.identificator
+version=2.2.0
+qgisMinimumVersion=4.0
+author=Davy Meeus
+email=davy.meeus@mow.vlaanderen.be
+about=Exporteert objecten naar GeoJSON met keuze tussen Lambert 72 en Lambert 2008
+category=Vector
+icon=icon.png
+experimental=False
+deprecated=False
