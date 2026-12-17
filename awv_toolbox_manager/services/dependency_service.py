@@ -85,25 +85,57 @@ def inspect_awv_common(check_modules=True):
 
 
 def check_tool_dependencies(tool):
-    """Controleer afhankelijkheden van een catalogustool.
-
-    Voorlopig wordt de vereiste awv_common-controle expliciet toegepast op
-    fietspaden_trimble_geo7x. Andere tools worden niet automatisch als
-    afhankelijkheidsvrij beschouwd: hun regels moeten nog worden vastgelegd.
     """
+    Controleer de afhankelijkheden van een catalogustool.
+
+    Ondersteunde plugins:
+    - awv_topology_checks:
+        Geen aanvullende afhankelijkheden vereist.
+
+    - fietspaden_trimble_geo7x:
+        Vereist de gedeelde bibliotheek awv_common.
+
+    Onbekende plugins worden voorlopig geblokkeerd totdat
+    hun afhankelijkheden expliciet geconfigureerd zijn.
+    """
+
+    # ---------------------------------------------------------
+    # 1. Controleer het type van de invoer
+    # ---------------------------------------------------------
     if not isinstance(tool, dict):
         raise TypeError('tool moet een dictionary zijn')
 
+    # ---------------------------------------------------------
+    # 2. AWV Topologiecontrole
+    # ---------------------------------------------------------
+    if tool.get('id') == 'awv_topology_checks':
+        return {
+            'ready': True,
+            'dependency': None,
+            'details': {
+                'reason': 'Geen aanvullende afhankelijkheden vereist'
+            },
+        }
+
+    # ---------------------------------------------------------
+    # 3. Fietspaden Trimble Geo7X
+    # ---------------------------------------------------------
     if tool.get('id') == 'fietspaden_trimble_geo7x':
         info = inspect_awv_common(check_modules=True)
+
         return {
             'ready': info['available'],
             'dependency': 'awv_common',
             'details': info,
         }
 
+    # ---------------------------------------------------------
+    # 4. Onbekende plugins blokkeren
+    # ---------------------------------------------------------
     return {
         'ready': False,
         'dependency': None,
-        'details': {'reason': 'Afhankelijkheden voor deze tool nog niet geconfigureerd'},
+        'details': {
+            'reason': 'Afhankelijkheden voor deze tool nog niet geconfigureerd'
+        },
     }
