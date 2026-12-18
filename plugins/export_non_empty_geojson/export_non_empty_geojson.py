@@ -83,13 +83,24 @@ class ExportNonEmptyGeoJsonPlugin:
             )
             return
 
-        # Controleer of assetId.identificator bestaat
-        if layer.fields().indexFromName(self.ASSET_FIELD) < 0:
+        # ============================================================
+        # CONTROLE OP VERPLICHTE VELDEN
+        # ============================================================
+
+        missing_fields = [
+            field_name
+            for field_name in self.REQUIRED_FIELDS
+            if layer.fields().indexFromName(field_name) < 0
+        ]
+
+        if missing_fields:
             QMessageBox.critical(
                 self.iface.mainWindow(),
-                "Ontbrekend veld",
-                f"Verplicht veld ontbreekt: {self.ASSET_FIELD}"
+                "Ontbrekende verplichte velden",
+                "De volgende velden ontbreken:\n\n"
+                + "\n".join(missing_fields)
             )
+
             return
 
         # =====================================================
@@ -243,6 +254,7 @@ class ExportNonEmptyGeoJsonPlugin:
 
         if not output_path.lower().endswith(".geojson"):
             output_path += ".geojson"
+
 
         # =====================================================
         # 9. Voer de export uit
@@ -407,6 +419,7 @@ class ExportNonEmptyGeoJsonPlugin:
         layout.addWidget(QLabel(
             "Selecteer de velden die je wilt exporteren.\n"
             "Verplichte velden kunnen niet uitgevinkt worden.\n"
+            "Alle verplichte velden moeten ingevuld zijn.\n"
             "Lege waarden worden automatisch overgeslagen."
         ))
 
@@ -512,6 +525,15 @@ class ExportNonEmptyGeoJsonPlugin:
         curved_count = 0
         for feat in features:
             fid = feat.id()
+            for field_name in self.REQUIRED_FIELDS:
+                if field_name == self.ASSET_FIELD:
+                    continue
+                value = feat[field_name]
+                if self.is_empty(value):
+                    errors.append(
+                        f"Feature {fid}: verplicht veld "
+                        f"'{field_name}' is niet ingevuld."
+                    )
             raw_asset = feat[self.ASSET_FIELD]
             asset = None if self.is_empty(raw_asset) else str(raw_asset).strip()
             label = f"Feature {fid}, assetId.identificator={asset!r}"
