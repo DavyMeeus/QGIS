@@ -5,5 +5,5 @@ version=0.2.3
 qgisMinimumVersion=4.0
 author=Davy Meeus
 category=Vector
-icon=icon.png
+icon=icon.svg
 experimental=True

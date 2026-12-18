@@ -26,7 +26,7 @@ class AWVTopologyChecks:
         self.action = None
 
     def initGui(self):
-        icon = Path(__file__).parent / 'icon.png'
+        icon = Path(__file__).parent / 'icon.svg'
         self.action = QAction(QIcon(str(icon)) if icon.exists() else QIcon(),
                               'AWV Topologie controleren', self.iface.mainWindow())
         self.action.triggered.connect(self.run)
