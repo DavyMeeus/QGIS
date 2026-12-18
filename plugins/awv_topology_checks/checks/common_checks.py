@@ -38,8 +38,9 @@ def duplicate_vertices(geometry, polygon=False):
     if polygon:
         return []  # Bestaand gedrag voor polygonen behouden.
 
-    if QgsWkbTypes.geometryType(geometry.wkbType()) == QgsWkbTypes.LineGeometry and not QgsWkbTypes.isCurvedType(geometry.wkbType()):
-        parts = geometry.asMultiPolyline() if geometry.isMultipart() else [geometry.asPolyline()]
+    if (QgsWkbTypes.geometryType(geometry.wkbType()) == QgsWkbTypes.LineGeometry
+            and not QgsWkbTypes.isCurvedType(geometry.wkbType())):
+        parts = _line_parts(geometry)
     else:
         parts = [list(geometry.vertices())]
 
