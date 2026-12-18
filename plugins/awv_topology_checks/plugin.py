@@ -1,4 +1,4 @@
-"""AWV Topologiecontrole 0.2.3: regels automatisch per geometriesoort.
+"""AWV Topologiecontrole 0.3.0: regels automatisch per geometriesoort.
 
 Alle controles standaard aan. Alleen controleren wijzigt niets.
 Controleren en corrigeren maakt een tijdelijke geheugenlaag met correcties.
@@ -27,6 +27,8 @@ class AWVTopologyChecks:
 
     def initGui(self):
         icon = Path(__file__).parent / 'icon.svg'
+        if not icon.exists():
+            icon = Path(__file__).parent / 'icon.png'
         self.action = QAction(QIcon(str(icon)) if icon.exists() else QIcon(),
                               'AWV Topologie controleren', self.iface.mainWindow())
         self.action.triggered.connect(self.run)
@@ -67,6 +69,7 @@ class AWVTopologyChecks:
             'dangles': 'Vrije lijnuiteinden (dangles) met XY-coordinaten',
             'exclude_allowed_dangles': 'Toegestane dangles uitsluiten via puntenlaag',
             'geometry_validity': 'Geometriegeldigheid',
+            'ogc_validity': 'OGC/GEOS geldigheid (JTS-achtige regels)',
         }
         for key, enabled in rules.items():
             box = QCheckBox(descriptions.get(key, key))
@@ -130,7 +133,7 @@ class AWVTopologyChecks:
         """Controleer eerst de bronlaag, corrigeer alleen op een kopie."""
         log(f'START: {layer.name()} ({kind}), {layer.featureCount()} objecten, corrigeren={correct}')
         if kind == 'points':
-            errors = check_points(layer) if options.get('duplicate_xyz_same_type') else 0
+            errors = check_points(layer, options)
         elif kind == 'lines':
             errors = check_lines(layer, options)
         else:

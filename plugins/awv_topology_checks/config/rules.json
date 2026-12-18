@@ -1,6 +1,7 @@
 {
   "points": {
-    "duplicate_xyz_same_type": true
+    "duplicate_xyz_same_type": true,
+    "ogc_validity": true
   },
   "lines": {
     "duplicate_vertices": true,
@@ -8,13 +9,15 @@
     "self_intersections": true,
     "overlap_same_type": true,
     "dangles": true,
-    "exclude_allowed_dangles": true
+    "exclude_allowed_dangles": true,
+    "ogc_validity": true
   },
   "polygons": {
     "duplicate_vertices": true,
     "fix_consecutive_duplicates": true,
     "self_intersections": true,
-    "geometry_validity": true
+    "geometry_validity": true,
+    "ogc_validity": true
   },
   "logging": {
     "log_errors": true,

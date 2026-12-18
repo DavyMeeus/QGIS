@@ -8,6 +8,12 @@
 
 Fietspaden die opgemeten geweest zijn met een Trimble Geo7X kunnen met dit script geëxporteerd worden naar een csv om op te laden in WRApp.
 
+### Topologische controle op feature layers
+
+- [x] Plugin operatief
+
+Deze plugin controleert de geometrische data op topologische fouten en geeft aan waar er aanpassingen dienen te gebeuren.
+
 ### Exporteer assetdata naar GeoJSON
 
 - [ ] *Plugin onder constructie*

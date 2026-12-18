@@ -1,5 +1,6 @@
 """Polygooncontroles, zonder automatische herstel van self-intersections."""
-from .common_checks import self_intersections, xyz
+from .common_checks import xyz
+from .ogc_validity import validate_feature
 from qgis.core import QgsWkbTypes
 from ..utils.topology_logger import coords
 from ..utils.topology_logger import log, identity
@@ -10,8 +11,7 @@ def check_polygons(layer, options):
     for feature in layer.getFeatures():
         geom = feature.geometry()
         if geom.isNull() or geom.isEmpty():
-            log(f'{identity(feature)}: lege geometrie', True)
-            errors += 1
+            errors += validate_feature(feature, 'polygons', options)
             continue
         if options.get('duplicate_vertices') and not QgsWkbTypes.isCurvedType(geom.wkbType()):
             has_z = QgsWkbTypes.hasZ(geom.wkbType())
@@ -32,8 +32,5 @@ def check_polygons(layer, options):
                             errors += 1
                         else:
                             seen[key] = index
-        if options.get('self_intersections') or options.get('geometry_validity'):
-            for issue in self_intersections(geom):
-                log(f'POLYGOONFOUT: {identity(feature)}: {issue}', True)
-                errors += 1
+        errors += validate_feature(feature, 'polygons', options)
     return errors

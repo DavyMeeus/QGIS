@@ -7,6 +7,6 @@ author=Davy Meeus
 email=davy.meeus@mow.vlaanderen.be
 about=Exporteert objecten naar GeoJSON met keuze tussen Lambert 72 en Lambert 2008
 category=Vector
-icon=icon.png
+icon=icon.svg
 experimental=False
 deprecated=False

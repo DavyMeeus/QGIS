@@ -36,7 +36,14 @@ from qgis.core import (
 class ExportNonEmptyGeoJsonPlugin:
     ASSET_FIELD = "assetId.identificator"
     # Alleen de identificator is een verplichte inhoudelijke exportcontrole.
-    REQUIRED_FIELDS = ("assetId.identificator",)
+    REQUIRED_FIELDS = (
+        "typeURI",
+        "assetId.identificator",
+        "assetId.toegekendDoor",
+        "isActief",
+        "toestand",
+        "datumOprichtingObject"
+    )
     CURVE_TOLERANCE_METERS = 0.01
 
     def __init__(self, iface):
@@ -48,7 +55,7 @@ class ExportNonEmptyGeoJsonPlugin:
         return QCoreApplication.translate("ExportNonEmptyGeoJsonPlugin", text)
 
     def initGui(self):
-        icon = os.path.join(self.plugin_dir, "icon.png")
+        icon = os.path.join(self.plugin_dir, "icon.svg")
         self.action = QAction(QIcon(icon), self.tr("Exporteer naar GeoJSON"), self.iface.mainWindow())
         self.action.triggered.connect(self.run)
         self.iface.addPluginToVectorMenu(self.tr("&Export Non Empty GeoJSON"), self.action)
