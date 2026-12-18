@@ -24,6 +24,35 @@ def self_intersections(geometry):
         problems.append(f'{text}; {position}')
     return problems
 
+# ============================================================
+# LIJNVERTICES OPHALEN MET BEHOUD VAN XYZ
+# ============================================================
+
+def _line_parts(geometry):
+    """
+    Haalt de vertices van een lijngeometrie op.
+
+    Ondersteunt:
+    - LineString
+    - LineStringZ
+    - MultiLineString
+    - MultiLineStringZ
+
+    Belangrijk:
+    We gebruiken vertices() in plaats van asPolyline(),
+    omdat asPolyline() de Z-coördinaten niet behoudt.
+    """
+
+    abstract = geometry.constGet()
+
+    if geometry.isMultipart():
+        return [
+            list(abstract.geometryN(i).vertices())
+            for i in range(abstract.numGeometries())
+        ]
+
+    return [list(abstract.vertices())]
+
 
 def duplicate_vertices(geometry, polygon=False):
     """Meld dubbele XYZ-vertices, behalve een geldige lijnsluiting.
