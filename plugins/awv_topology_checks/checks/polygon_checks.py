@@ -3,6 +3,7 @@ from .common_checks import xyz
 from .ogc_validity import validate_feature
 from qgis.core import QgsWkbTypes
 from ..utils.topology_logger import coords
+from ..utils.error_points import report
 from ..utils.topology_logger import log, identity
 
 
@@ -29,6 +30,7 @@ def check_polygons(layer, options):
                             continue  # Geldige ringsluiting.
                         if key in seen:
                             log(f'DUBBELE POLYGOONVERTEX: {identity(feature)}, ring={ring_index}, vertex={index + 1}, vorige={seen[key] + 1}; {coords(point)}', True)
+                            report(feature, 'dubbele_polygoonvertex', 'Herhaalde XYZ-vertex', point)
                             errors += 1
                         else:
                             seen[key] = index

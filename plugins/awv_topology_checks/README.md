@@ -25,3 +25,12 @@
 - Deze versie moet functioneel getest worden in QGIS 4.4 voordat publicatie.
 - Het bestand `icon.svg` moet uit de bestaande werkende pluginmap worden
   meegenomen als het niet in deze ZIP aanwezig is.
+
+## Vier uitbreidingen (v0.3.3 test)
+1. Tijdelijke foutpuntenlaag in project-CRS met feature-ID, asset-ID, type, beschrijving en XY.
+2. Zelfkruising, zelfaanraking en zelfoverlap van lijnsegmenten met XY-locaties. De segmentvergelijking is exact, zonder instelbare tolerantie; complexe curves worden overgeslagen.
+3. Dubbele vertices worden als afzonderlijke meldingen geregistreerd; alleen aangrenzende duplicaten komen voor correctie in aanmerking.
+4. Aangrenzende dubbele polygoonvertices kunnen op een kopie worden verwijderd, uitsluitend als de originele geometrie geldig is en type, geldigheid en oppervlakte behouden blijven.
+
+Let op: fouten op een ongeldige polygoon worden niet automatisch gerepareerd.
+De foutpuntenlaag is tijdelijk en verdwijnt zonder opslaan na het afsluiten van QGIS.

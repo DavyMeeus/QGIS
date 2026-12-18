@@ -6,6 +6,7 @@ Z wordt uitsluitend gelogd. Geen geometrieën worden gewijzigd.
 """
 from qgis.core import QgsGeometry, QgsPointXY
 from ..utils.topology_logger import log, identity, coords
+from ..utils.error_points import report
 
 
 def _parts(geometry):
@@ -52,6 +53,7 @@ def check_dangles(features, allowed_xy=None):
                 if not connected:
                     log(f'DANGLE: {identity(feature)}, onderdeel {part_number}, '
                         f'{label}; {coords(point)} (laag-CRS, XY)', True)
+                    report(feature, 'dangle', f'{label}, onderdeel {part_number}', point)
                     count += 1
     log(f'DANGLE SAMENVATTING: {count} gemeld, {excluded} toegestane uitgesloten')
     return count

@@ -3,6 +3,8 @@ from qgis.core import QgsGeometry
 from .dangle_checks import check_dangles
 from .ogc_validity import validate_feature
 from .common_checks import duplicate_vertices
+from .line_intersections import line_self_intersections
+from ..utils.error_points import report
 from ..utils.topology_logger import log, identity, coords
 
 
@@ -17,18 +19,22 @@ def check_lines(layer, options):
         if options.get('duplicate_vertices'):
             for index, previous, point in duplicate_vertices(geom):
                 log(f'DUBBELE VERTEX: {identity(feature)}, vertex {index + 1} = {previous + 1}; {coords(point)}', True)
+                report(feature, 'dubbele_vertex', 'Herhaalde XYZ-vertex', point)
                 errors += 1
         errors += validate_feature(feature, 'lines', options)
         if options.get('self_intersections'):
-            # Volgens OGC mag een LineString zichzelf kruisen.
-            # Voor AWV is dit een afzonderlijke waarschuwing, geen GEOS-fout.
             try:
-                if not geom.isSimple():
-                    log(f'AWV WAARSCHUWING: {identity(feature)}: lijn is niet simpel '
-                        '(zelfkruising of zelfaanraking); locatie niet eenduidig via isSimple()', True)
+                findings = list(line_self_intersections(geom))
+                for kind, point in findings:
+                    message = f'{kind}: {coords(point)} (laag-CRS)'
+                    log(f'AWV LIJNFOUT: {identity(feature)}, {message}', True)
+                    report(feature, kind, message, point)
+                    errors += 1
+                if not findings and not geom.isSimple():
+                    log(f'AWV LIJNFOUT: {identity(feature)} niet simpel; exacte locatie niet bepaald', True)
                     errors += 1
             except Exception as exc:
-                log(f'AWV LIJNSIMPLICITEIT mislukt: {identity(feature)}: {exc}', True)
+                log(f'AWV LIJNCONTROLE MISLUKT: {identity(feature)}: {exc}', True)
                 errors += 1
     if options.get('dangles'):
         errors += check_dangles(features, options.get('allowed_dangle_xy'))

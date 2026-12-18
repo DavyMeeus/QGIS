@@ -15,6 +15,7 @@ from .checks.line_checks import check_lines
 from .checks.polygon_checks import check_polygons
 from .fixes.duplicate_vertices import fix_feature
 from .utils.topology_logger import log, identity
+from .utils.error_points import ErrorCollector, set_collector
 
 DEFAULT_RULES = Path(__file__).parent / 'config' / 'rules.json'
 
@@ -131,6 +132,8 @@ class AWVTopologyChecks:
 
     def execute(self, layer, kind, options, correct):
         """Controleer eerst de bronlaag, corrigeer alleen op een kopie."""
+        collector = ErrorCollector(layer)
+        set_collector(collector)
         log(f'START: {layer.name()} ({kind}), {layer.featureCount()} objecten, corrigeren={correct}')
         if kind == 'points':
             errors = check_points(layer, options)
@@ -166,6 +169,9 @@ class AWVTopologyChecks:
             copy.updateExtents()
             QgsProject.instance().addMapLayer(copy)
             output_name = copy.name()
-        log(f'EINDE: {errors} melding(en), {removed} vertexverwijdering(en), uitvoerlaag={output_name}')
+        points = collector.publish()
+        set_collector(None)
+        point_name = points.name() if points else '-'
+        log(f'EINDE: {errors} melding(en), {removed} vertexverwijdering(en), uitvoerlaag={output_name}, foutpunten={point_name}')
         QMessageBox.information(self.iface.mainWindow(), 'AWV Topologiecontrole',
-            f'{errors} melding(en)\n{removed} vertices verwijderd\nUitvoerlaag: {output_name}\nZie Logberichten > AWV Topologie.')
+            f'{errors} melding(en)\n{removed} vertices verwijderd\nUitvoerlaag: {output_name}\nFoutpunten: {point_name}\nZie Logberichten > AWV Topologie.')

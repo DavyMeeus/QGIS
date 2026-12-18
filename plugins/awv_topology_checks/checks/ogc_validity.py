@@ -6,6 +6,7 @@ Foutcodes en teksten zijn daarom niet één-op-één JTS TopologyValidationError
 import math
 from qgis.core import QgsGeometryValidator, Qgis, QgsWkbTypes
 from ..utils.topology_logger import log, identity, coords
+from ..utils.error_points import report
 
 
 def _geos_errors(geom):
@@ -58,6 +59,7 @@ def validate_feature(feature, kind, options):
                 where = error.where() if error.hasWhere() else None
                 location = coords(where) if where is not None else 'locatie niet beschikbaar'
                 log(f'OGC/GEOS ONGELDIG: {ident}, {error.what()}; {location} (laag-CRS)', True)
+                report(feature, 'OGC/GEOS', error.what(), where)
                 count += 1
         except Exception as exc:
             log(f'OGC/GEOS CONTROLE MISLUKT: {ident}: {exc}', True)
