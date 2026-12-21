@@ -99,6 +99,13 @@ def check_tool_dependencies(tool):
     hun afhankelijkheden expliciet geconfigureerd zijn.
     """
 
+    # Zelfupdate van de Toolbox Manager.
+    if tool.get('id') == 'awv_toolbox_manager':
+        return {
+            'ready': True,
+            'details': {}
+        }
+
     # ---------------------------------------------------------
     # 1. Controleer het type van de invoer
     # ---------------------------------------------------------
