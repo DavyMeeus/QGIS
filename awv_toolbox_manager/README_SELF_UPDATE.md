@@ -28,4 +28,4 @@ De bestaande manifest-URL is instelbaar; de standaard is `https://raw.githubuser
 - De update wordt pas uitgevoerd na volledig afsluiten van QGIS; reservekopie wordt gemaakt.
 - Een QGIS-installatie via een symlink wordt niet bijgewerkt.
 - Deze versie is syntactisch getest, niet functioneel in QGIS 4.4 getest.
-- Bewaar `releases.json` voor 0.3.5 zolang je 0.3.5 publiceert; zet pas 0.3.6 in het manifest als die release bestaat.
+- Bewaar `config/releases.json` voor 0.3.5 zolang je 0.3.5 publiceert; zet pas 0.3.6 in het manifest als die release bestaat.
