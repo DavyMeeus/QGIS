@@ -26,7 +26,7 @@
     },
     {
       "id": "typeuri_geopackage",
-      "name": "AWV GeoJson import to geopackage",
+      "name": "TypeURI naar GeoPackage",
       "type": "plugin",
       "version": "1.0.0",
       "release_url": "https://github.com/DavyMeeus/QGIS/releases/download/import-to-gpkg-v1.0.0/typeuri_geopackage_v1.0.0.zip",
