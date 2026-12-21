@@ -12,6 +12,7 @@ from qgis.PyQt.QtCore import QSettings, QTimer
 from qgis.PyQt.QtGui import QAction
 from qgis.core import Qgis, QgsMessageLog
 from .gui.manager_dialog import ManagerDialog
+from .gui.toolbar_manager import AWVToolbarManager
 from .services.github_service import GitHubService
 from .services.release_download_service import ReleaseDownloadService
 from .services.catalog_service import parse_catalog
@@ -33,18 +34,24 @@ class AWVToolboxManager:
         self.dialog = None
         self.tools = []
         self.pending_update = None
+        self.toolbar_manager = None
 
     def initGui(self):
         """Voeg AWV-menu toe en plan automatische updatecontrole."""
         self.action = QAction('AWV Toolbox beheren', self.iface.mainWindow())
         self.action.triggered.connect(self.show_dialog)
         self.iface.addPluginToMenu('AWV Toolbox', self.action)
+        self.toolbar_manager = AWVToolbarManager(self.iface, self.action)
+        self.toolbar_manager.start()
         self._show_previous_update_result()
         if self.settings.value(PREFIX + 'auto_check', True, type=bool):
             QTimer.singleShot(3000, self.check_all)
 
     def unload(self):
         """Verwijder menu en stop lopende netwerkverzoeken."""
+        if self.toolbar_manager:
+            self.toolbar_manager.stop()
+            self.toolbar_manager = None
         if self.action:
             self.iface.removePluginMenu('AWV Toolbox', self.action)
         self.github.stop()
