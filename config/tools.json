@@ -23,6 +23,14 @@
       "version": "1.0.0",
       "release_url": "https://github.com/DavyMeeus/QGIS/releases/download/export-to-geojson-v.1.0.0/awv_export_non_empty_geojson_v1.0.0.zip",
       "sha256": "981fe0ba5afe9a0e9bd5aae3124b2bada7ad3e4197a0472a1d6065f1a1701371"
+    },
+    {
+      "id": "typeuri_geopackage",
+      "name": "AWV GeoJson import to geopackage",
+      "type": "plugin",
+      "version": "1.0.0",
+      "release_url": "https://github.com/DavyMeeus/QGIS/releases/download/typeuri-geopackage-v.1.0.0/awv_typeuri_geopackage_v1.0.0.zip",
+      "sha256": "bd8fae0ef08c4a2dc9d52f1bec34e9b645c759f2c7d232173626f41a66b68329"
     }
   ]
 }

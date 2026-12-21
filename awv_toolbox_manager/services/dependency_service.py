@@ -118,7 +118,19 @@ def check_tool_dependencies(tool):
         }
 
     # ---------------------------------------------------------
-    # 3. AWV Export to GeoJson
+    # 3. AWV GeoJson import to geopackage
+    # ---------------------------------------------------------
+    if tool.get('id') == 'typeuri_geopackage':
+        return {
+            'ready': True,
+            'dependency': None,
+            'details': {
+                'reason': 'Geen aanvullende afhankelijkheden vereist'
+            },
+        }
+
+    # ---------------------------------------------------------
+    # 4. AWV Export to GeoJson
     # ---------------------------------------------------------
     if tool.get('id') == 'export_non_empty_geojson':
         return {
@@ -130,7 +142,7 @@ def check_tool_dependencies(tool):
         }
 
     # ---------------------------------------------------------
-    # 4. Fietspaden Trimble Geo7X
+    # 5. Fietspaden Trimble Geo7X
     # ---------------------------------------------------------
     if tool.get('id') == 'fietspaden_trimble_geo7x':
         info = inspect_awv_common(check_modules=True)
@@ -142,7 +154,7 @@ def check_tool_dependencies(tool):
         }
 
     # ---------------------------------------------------------
-    # 5. Onbekende plugins blokkeren
+    # 6. Onbekende plugins blokkeren
     # ---------------------------------------------------------
     return {
         'ready': False,

@@ -1,0 +1,12 @@
+[general]
+name=TypeURI naar GeoPackage
+qgisMinimumVersion=4.0
+description=Exporteer een GeoJSON naar GeoPackage-lagen per typeURI en geometriesoort.
+version=1.0.0
+author=Davy Meeus
+email=davy.meeus@mow.vlaanderen.be
+about=Groepering op properties.typeURI en punt/lijn/polygoon/geen geometrie. Behoudt originele attribuutnamen inclusief puntnotatie; splitst Multi-geometrieen naar singleparts.
+category=Vector
+icon=icon.svg
+experimental=False
+deprecated=False
