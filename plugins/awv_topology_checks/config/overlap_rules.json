@@ -1,0 +1,48 @@
+{
+  "_uitleg": "ernst: fout | waarschuwing | negeren. Leden van een groep: volledige typeURI of korte naam na '#'. Eerste passende regel wint.",
+
+  "min_oppervlakte": 0.01,
+
+  "standaard_zelfde_type": "fout",
+  "standaard_ander_type": "waarschuwing",
+
+  "groepen": {
+    "verhardingen": [
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#BestratingVanBetonstraatsteen",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#BestratingVanBetontegel",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#BestratingVanGebakkenStraatsteen",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#BestratingVanGrasbetontegel",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#BestratingVanKassei",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#BestratingVanMozaiekkei",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#BestratingVanNatuursteentegel",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#BitumineuzeLaag",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Cementbetonverharding",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Dolomietverharding",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#OnbegroeidVoorkomen",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#WaterdoorlatendeBestrating"
+    ],
+
+    "vegetatie": [
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Grasland",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Grasmat",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Heestermassief",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#OpgaandeHoutigeVegetatie",
+      "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Ruigte"
+    ]
+  },
+
+  "regels": [
+    {
+      "a": "verhardingen",
+      "b": "verhardingen",
+      "ernst": "waarschuwing",
+      "reden": "Mogelijke kruising van wegsegmenten: overlap tussen verhardingen kan correct zijn"
+    },
+    {
+      "a": "verhardingen",
+      "b": "vegetatie",
+      "ernst": "fout",
+      "reden": "Vegetatie kan niet overlappen met verhardingen"
+    }
+  ]
+}

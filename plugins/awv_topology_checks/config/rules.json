@@ -17,7 +17,8 @@
     "fix_consecutive_duplicates": true,
     "self_intersections": true,
     "geometry_validity": true,
-    "ogc_validity": true
+    "ogc_validity": true,
+    "overlap_rules": true
   },
   "logging": {
     "log_errors": true,

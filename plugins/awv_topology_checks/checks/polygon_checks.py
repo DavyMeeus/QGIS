@@ -1,6 +1,7 @@
 """Polygooncontroles, zonder automatische herstel van self-intersections."""
 from .common_checks import xyz
 from .ogc_validity import validate_feature
+from .polygon_overlaps import check_polygon_overlaps
 from qgis.core import QgsWkbTypes
 from ..utils.topology_logger import coords
 from ..utils.error_points import report
@@ -14,6 +15,7 @@ def check_polygons(layer, options):
         if geom.isNull() or geom.isEmpty():
             errors += validate_feature(feature, 'polygons', options)
             continue
+
         if options.get('duplicate_vertices') and not QgsWkbTypes.isCurvedType(geom.wkbType()):
             has_z = QgsWkbTypes.hasZ(geom.wkbType())
             # Per ring vergelijken zodat normale ringsluitingen toegestaan zijn.
@@ -35,4 +37,8 @@ def check_polygons(layer, options):
                         else:
                             seen[key] = index
         errors += validate_feature(feature, 'polygons', options)
+
+    if options.get('overlap_rules'):
+        errors += check_polygon_overlaps(layer)
+
     return errors

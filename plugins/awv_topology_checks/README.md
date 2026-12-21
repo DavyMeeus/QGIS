@@ -1,4 +1,4 @@
-# AWV Topologiecontrole v0.3.0 - testversie
+# AWV Topologiecontrole v0.3.4 - testversie
 
 ## OGC/GEOS-validatie, gebaseerd op de aangeleverde JTS-lijst
 - Controle op niet-eindige X/Y/Z-coördinaten.
@@ -15,6 +15,10 @@
 - Overlappende lijnen bij gelijke typeURI.
 - Dangles met uitzonderingspuntenlaag.
 - Alleen veilig opeenvolgende lijnvertices verwijderen op een tijdelijke laag.
+
+## Overlap geometrieën
+- Controle op overlap tussen verhardingen en vegetatie
+- Fout of waarschuwing indien er een bepaalde overlap, groter dan 0,01m2 gedetecteerd wordt
 
 ## Belangrijke beperkingen
 - `isSimple()` signaleert een niet-simpele lijn maar levert niet altijd het

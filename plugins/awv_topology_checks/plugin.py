@@ -71,6 +71,7 @@ class AWVTopologyChecks:
             'exclude_allowed_dangles': 'Toegestane dangles uitsluiten via puntenlaag',
             'geometry_validity': 'Geometriegeldigheid',
             'ogc_validity': 'OGC/GEOS geldigheid (JTS-achtige regels)',
+            'overlap_rules': 'Overlappende polygonen (regels per typeURI)',
         }
         for key, enabled in rules.items():
             box = QCheckBox(descriptions.get(key, key))
