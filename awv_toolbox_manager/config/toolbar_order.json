@@ -1,8 +1,8 @@
 {
   "toolbar_order": [
     "awv_toolbox_manager",
-    "typeuri_geopackage",
     "fietspaden_trimble_geo7x",
+    "typeuri_geopackage",
     "awv_topology_checks",
     "export_non_empty_geojson"
   ]

@@ -1,4 +1,4 @@
-# AWV Toolbox Manager 0.3.5 - zelfupdate (testversie)
+# AWV Toolbox Manager 0.3.6 - zelfupdate (testversie)
 
 ## Installatie
 - Test eerst in QGIS-profiel AWV_Test. Maak een reservekopie van de bestaande Manager.

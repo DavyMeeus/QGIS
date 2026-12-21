@@ -1,4 +1,4 @@
-# AWV Toolbox Manager 0.3.0: GitHub Releases-download
+# AWV Toolbox Manager 0.3.6: GitHub Releases-download
 
 ## Wat werkt
 - Catalogus via GitHub `config/tools.json`.

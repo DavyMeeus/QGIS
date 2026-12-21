@@ -8,8 +8,9 @@ Verantwoordelijkheden:
 
 Nieuwe installatiefuncties horen later in een aparte service.
 """
+from pathlib import Path
 from qgis.PyQt.QtCore import QSettings, QTimer
-from qgis.PyQt.QtGui import QAction
+from qgis.PyQt.QtGui import QAction, QIcon
 from qgis.core import Qgis, QgsMessageLog
 from .gui.manager_dialog import ManagerDialog
 from .gui.toolbar_manager import AWVToolbarManager
@@ -39,14 +40,44 @@ class AWVToolboxManager:
         self.manager_download_busy = False
 
     def initGui(self):
-        """Voeg AWV-menu toe en plan automatische updatecontrole."""
-        self.action = QAction('AWV Toolbox beheren', self.iface.mainWindow())
+        """Voeg AWV-menu en centrale werkbalk toe en plan updatecontrole."""
+
+        # SVG-icoon van de AWV Toolbox Manager.
+        icon_path = (
+                Path(__file__).resolve().parent
+                / "icons"
+                / "icon.svg"
+        )
+
+        # Maak de actie met het AWV-logo.
+        self.action = QAction(
+            QIcon(str(icon_path)),
+            "AWV Toolbox beheren",
+            self.iface.mainWindow()
+        )
+
+        self.action.setToolTip("AWV Toolbox beheren")
         self.action.triggered.connect(self.show_dialog)
-        self.iface.addPluginToMenu('AWV Toolbox', self.action)
-        self.toolbar_manager = AWVToolbarManager(self.iface, self.action)
+
+        # Voeg de actie toe aan het QGIS-menu.
+        self.iface.addPluginToMenu("AWV Toolbox", self.action)
+
+        # Maak de centrale AWV-werkbalk.
+        self.toolbar_manager = AWVToolbarManager(
+            self.iface,
+            self.action
+        )
         self.toolbar_manager.start()
+
+        # Toon het resultaat van een eventuele vorige update.
         self._show_previous_update_result()
-        if self.settings.value(PREFIX + 'auto_check', True, type=bool):
+
+        # Controleer automatisch op updates.
+        if self.settings.value(
+                PREFIX + "auto_check",
+                True,
+                type=bool
+        ):
             QTimer.singleShot(3000, self.check_all)
 
     def unload(self):
