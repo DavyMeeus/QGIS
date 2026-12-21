@@ -1,6 +1,6 @@
 {
-  "version": "0.3.6",
+  "version": "0.3.7",
   "release_notes": "Verbeteringen aan de AWV Toolbox Manager",
-  "download_url": "https://github.com/DavyMeeus/QGIS/releases/download/awv-toolbox-manager-v0.3.6/awv_toolbox_manager_v0.3.6.zip",
-  "sha256": "556bb775fb5e63e3992f54a7fec760bda01059521eb108f5147104745180a330"
+  "download_url": "https://github.com/DavyMeeus/QGIS/releases/download/awv-toolbox-manager-v0.3.7/awv_toolbox_manager_v0.3.7.zip",
+  "sha256": "110917f2c791e911b6d9c39c2a50560ff9f0323873b2e847f2a6639646ec588b"
 }
