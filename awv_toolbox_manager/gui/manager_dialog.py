@@ -8,17 +8,18 @@ from qgis.PyQt.QtWidgets import (
     QPushButton, QCheckBox, QMessageBox, QTabWidget, QWidget,
     QTableWidget, QTableWidgetItem, QHeaderView,
 )
-from ..utils.version_utils import VERSION, PREFIX, DEFAULT_CATALOG, valid_url
+from ..utils.version_utils import VERSION, PREFIX, DEFAULT_CATALOG, DEFAULT_MANIFEST, valid_url
 
 
 class ManagerDialog(QDialog):
     """Toon toolmetadata; installatieknoppen blijven uitgeschakeld."""
-    def __init__(self, settings, refresh_callback, check_callback, download_callback, parent=None):
+    def __init__(self, settings, refresh_callback, check_callback, download_callback, parent=None, manager_update_callback=None):
         super().__init__(parent)
         self.settings = settings
         self.refresh_callback = refresh_callback
         self.check_callback = check_callback
         self.download_callback = download_callback
+        self.manager_update_callback = manager_update_callback
         self.setWindowTitle('AWV Toolbox Manager ' + VERSION)
         self.resize(1100, 520)
         root = QVBoxLayout(self)
@@ -39,8 +40,15 @@ class ManagerDialog(QDialog):
 
         settings_tab = QWidget()
         sl = QVBoxLayout(settings_tab)
+        sl.addWidget(QLabel('AWV Toolbox Manager: geinstalleerde versie ' + VERSION))
+        self.manager_update_status = QLabel('Nog niet gecontroleerd.')
+        sl.addWidget(self.manager_update_status)
+        self.manager_update_button = QPushButton('Manager bijwerken na afsluiten')
+        self.manager_update_button.setEnabled(False)
+        self.manager_update_button.clicked.connect(self._manager_update)
+        sl.addWidget(self.manager_update_button)
         sl.addWidget(QLabel('HTTPS-URL releases.json (Manager):'))
-        self.release_url = QLineEdit(settings.value(PREFIX + 'manifest_url', '', type=str))
+        self.release_url = QLineEdit(settings.value(PREFIX + 'manifest_url', DEFAULT_MANIFEST, type=str))
         sl.addWidget(self.release_url)
         sl.addWidget(QLabel('HTTPS-URL config/tools.json (toolcatalogus):'))
         self.catalog_url = QLineEdit(settings.value(PREFIX + 'catalog_url', DEFAULT_CATALOG, type=str))
@@ -62,6 +70,22 @@ class ManagerDialog(QDialog):
         tabs.addTab(settings_tab, 'Instellingen en updates')
         save.clicked.connect(self.save_settings)
         check.clicked.connect(self._check)
+
+    def _manager_update(self):
+        if self.manager_update_callback:
+            self.manager_update_callback()
+
+    def render_manager_update(self, tool, busy=False, pending=False):
+        """Toon een actie uitsluitend bij een gecontroleerde nieuwere release."""
+        if pending:
+            self.manager_update_status.setText('Update gepland. Sluit QGIS volledig af.')
+        elif busy:
+            self.manager_update_status.setText('Manager-update wordt gedownload...')
+        elif tool:
+            self.manager_update_status.setText('Beschikbaar: ' + tool['version'])
+        else:
+            self.manager_update_status.setText('Geen nieuwe, volledig gevalideerde release beschikbaar.')
+        self.manager_update_button.setEnabled(bool(tool) and not busy and not pending)
 
     def save_settings(self):
         """Controleer en bewaar beide URLs en de automatische controle."""

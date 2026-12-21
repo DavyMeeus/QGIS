@@ -1,5 +1,6 @@
 {
-  "version": "0.3.4",
-  "release_notes": "Centrale AWV-werkbalk toegevoegd. Actieve AWV-plugins worden automatisch weergegeven in een vaste volgorde. Bestaande installatie- en updatefunctionaliteit behouden.",
-  "download_url": "https://github.com/DavyMeeus/QGIS/releases/download/awv-toolbox-manager-v0.3.4/awv_toolbox_manager_v0.3.4.zip"
+  "version": "0.3.5",
+  "release_notes": "Verbeteringen aan de AWV Toolbox Manager",
+  "download_url": "https://github.com/DavyMeeus/QGIS/releases/download/awv-toolbox-manager-v0.3.5/awv_toolbox_manager_v0.3.5.zip",
+  "sha256": "fed0f09ddf522e70fbadef9ccd98fe72dd2cd429d8e5090c522751d0cb8c8c95"
 }

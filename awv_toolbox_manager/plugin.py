@@ -20,7 +20,7 @@ from .services.update_service import describe_release
 from .services.installation_service import display_status
 from .services.install_workflow import prepare_update
 from .services.auto_update_service import schedule_after_exit
-from .utils.version_utils import PREFIX, DEFAULT_CATALOG
+from .utils.version_utils import PREFIX, DEFAULT_CATALOG, DEFAULT_MANIFEST, VERSION, version_tuple
 
 
 class AWVToolboxManager:
@@ -35,6 +35,8 @@ class AWVToolboxManager:
         self.tools = []
         self.pending_update = None
         self.toolbar_manager = None
+        self.manager_release = None
+        self.manager_download_busy = False
 
     def initGui(self):
         """Voeg AWV-menu toe en plan automatische updatecontrole."""
@@ -67,10 +69,12 @@ class AWVToolboxManager:
             self.dialog.activateWindow()
             return
         dialog = ManagerDialog(self.settings, self.check_catalog, self.check_all,
-                               self.download_tool, self.iface.mainWindow())
+                               self.download_tool, self.iface.mainWindow(),
+                                 self.download_manager_update)
         self.dialog = dialog
         dialog.finished.connect(self._dialog_closed)
         dialog.render_tools(self.tools, display_status)
+        dialog.render_manager_update(self.manager_release, self.manager_download_busy)
         dialog.show()
         self.check_catalog()
 
@@ -88,7 +92,7 @@ class AWVToolboxManager:
     def check_all(self):
         """Controleer catalogus en optioneel de managerversie."""
         self.check_catalog()
-        release = self.settings.value(PREFIX + 'manifest_url', '', type=str).strip()
+        release = self.settings.value(PREFIX + 'manifest_url', DEFAULT_MANIFEST, type=str).strip()
         if release:
             self.github.request('release', release, self._handle_response)
 
@@ -110,9 +114,61 @@ class AWVToolboxManager:
                 self.notify(f'GitHub-catalogus geladen: {len(self.tools)} tools.', Qgis.Success)
             elif kind == 'release':
                 message, current = describe_release(data)
+                self.manager_release = None
+                if not current:
+                    from .services.self_update_service import manifest_to_tool
+                    self.manager_release = manifest_to_tool(data)
+                if self.dialog:
+                    self.dialog.render_manager_update(self.manager_release, self.manager_download_busy)
                 self.notify(message, Qgis.Success if current else Qgis.Info)
         except (ValueError, TypeError) as exc:
             self.notify(kind + ': ongeldig manifest: ' + str(exc), Qgis.Warning)
+
+    def download_manager_update(self):
+        """Download een nieuwere Manager via dezelfde veilige workflow."""
+        from qgis.PyQt.QtWidgets import QMessageBox
+        tool = self.manager_release
+        if self.manager_download_busy or not tool:
+            return
+        if version_tuple(tool['version']) <= version_tuple(VERSION):
+            return
+        answer = QMessageBox.question(
+            self.dialog, 'Manager bijwerken',
+            f"AWV Toolbox Manager {tool['version']} downloaden en na het afsluiten van QGIS installeren?\n"
+            'De vorige installatie wordt als reservekopie bewaard.',
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        self.manager_download_busy = True
+        if self.dialog:
+            self.dialog.render_manager_update(tool, True)
+        self.downloader.download(tool, self._manager_download_finished)
+
+    def _manager_download_finished(self, tool_id, path, error):
+        self.manager_download_busy = False
+        if self.dialog:
+            self.dialog.render_manager_update(self.manager_release, False)
+        if error:
+            self.notify('Manager-download mislukt: ' + error, Qgis.Warning)
+            return
+        try:
+            job = prepare_update(self.manager_release, path)
+            self.pending_update = schedule_after_exit(job)
+            self.manager_release = None
+            if self.dialog:
+                self.dialog.render_manager_update(None, False, pending=True)
+            self.notify('Manager-update voorbereid. Sluit QGIS volledig af om versie ' +
+                        self.manager_release_version(job) + ' te installeren.', Qgis.Success)
+        except Exception as exc:
+            self.notify('Manager-update niet voorbereid: ' + str(exc), Qgis.Warning)
+        finally:
+            from pathlib import Path
+            Path(path).unlink(missing_ok=True)
+
+    @staticmethod
+    def manager_release_version(job):
+        import json
+        return json.loads(job.read_text(encoding='utf-8'))['version']
 
     def download_tool(self, tool):
         """Vraag toestemming voor download, zonder installatie of update."""
