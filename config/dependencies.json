@@ -10,7 +10,7 @@
   "plugins": {
     "awv_toolbox_manager": {"requires": {}},
     "fietspaden_trimble_geo7x": {"requires": {"awv_common": ">=0.1.0,<=0.2.0"}},
-    "awv_topology_checks": {"requires": {}},
+    "awv_topology_checks": {"requires": {"awv_common":  ">=0.2.0,<0.3.0"}},
     "typeuri_geopackage": {"requires": {}},
     "export_non_empty_geojson": {"requires": {}}
   }
