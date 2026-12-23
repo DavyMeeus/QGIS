@@ -9,6 +9,7 @@ import sys
 import time
 from pathlib import Path
 from offline_install import run
+from services.batch_install_service import install_batch_offline
 
 
 def process_exists(pid):
@@ -35,7 +36,11 @@ def main(job_file, qgis_pid):
     # Laat het OS nog even bestanden en locks vrijgeven.
     time.sleep(3)
     try:
-        run(str(job), confirm=False)
+        data = json.loads(job.read_text(encoding='utf-8'))
+        if data.get('kind') == 'batch':
+            install_batch_offline(data['components'], data['python_root'], data['backup_root'])
+        else:
+            run(str(job), confirm=False)
         result.write_text(json.dumps({'ok': True, 'message': 'Update geïnstalleerd; controleer de plugin na opstart'}))
         return 0
     except Exception as exc:

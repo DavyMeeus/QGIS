@@ -16,13 +16,13 @@ Deze plugin controleert de geometrische data op topologische fouten en geeft aan
 
 ### Exporteer assetdata naar GeoJSON
 
-- [ ] *Plugin onder constructie*
+- [x] *Plugin onder constructie*
 
 Deze plugin zal data die opgeslagen is in een geopackage en de dotnotatie heeft, overeenkomstig met het OTL, wegschrijven als GeoJSON, met een e-wkt (crs 3812 of 31370).
 
 ### Exporteer een DAVIE aanvraag naar .gpkg
 
-- [ ] *Plugin onder constructie*
+- [x] *Plugin onder constructie*
 
 Deze plugin zal aangevraagde data van een GeoJSON wegschrijven naar een geopackage. Elke unieke typeURI zal weggeschreven worden naar een aparte feature layer in de geopackage. Ook wordt er rekening gehouden met de geometrie van de features. Er wordt onderscheid gemaakt tussen objecten als punt, lijn, polygoon of zonder geometrie.
 

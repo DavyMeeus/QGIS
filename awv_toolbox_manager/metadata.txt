@@ -1,6 +1,6 @@
 [general]
 name=AWV Toolbox Manager
-version=0.3.6
+version=0.4.0
 description=Beheer van AWV QGIS-tools en GitHub-catalogus
 qgisMinimumVersion=4.0
 qgisMaximumVersion=4.99

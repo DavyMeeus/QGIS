@@ -20,6 +20,7 @@ from .services.catalog_service import parse_catalog
 from .services.update_service import describe_release
 from .services.installation_service import display_status
 from .services.install_workflow import prepare_update
+from .services.batch_workflow import prepare_batch_job, load_registry, installed_common_version
 from .services.auto_update_service import schedule_after_exit
 from .utils.version_utils import PREFIX, DEFAULT_CATALOG, DEFAULT_MANIFEST, VERSION, version_tuple
 
@@ -38,6 +39,7 @@ class AWVToolboxManager:
         self.toolbar_manager = None
         self.manager_release = None
         self.manager_download_busy = False
+        self.batch_context = None
 
     def initGui(self):
         """Voeg AWV-menu en centrale werkbalk toe en plan updatecontrole."""
@@ -212,7 +214,58 @@ class AWVToolboxManager:
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
         if answer != QMessageBox.StandardButton.Yes:
             return
-        self.downloader.download(tool, self._download_finished)
+        if self.batch_context:
+            self.notify('Er wordt al een installatie voorbereid.', Qgis.Warning)
+            return
+        try:
+            from .services.dependency_resolver import resolve
+            from .services.installation_service import inspect_plugin
+            registry = load_registry()
+            from .services.batch_workflow import installed_plugin_versions
+            actions = resolve(registry, tool['id'],
+                              {'awv_common': installed_common_version()},
+                              installed_plugins=installed_plugin_versions(registry))
+            info = inspect_plugin(tool['id'])
+            if info['symlink']:
+                raise ValueError('Ontwikkelkoppelingen mogen niet bijgewerkt worden')
+            if not actions:
+                self.downloader.download(tool, self._download_finished)
+                return
+            library = actions[0]
+            self.batch_context = {'plugin': tool, 'library': library, 'downloads': {}}
+            self.notify('AWV Common is vereist. Eerst Common downloaden, daarna de plugin.', Qgis.Info)
+            self.downloader.download(library, self._batch_library_finished)
+        except Exception as exc:
+            self.notify('Installatieplan mislukt: ' + str(exc), Qgis.Warning)
+
+    def _batch_library_finished(self, tool_id, path, error):
+        ctx = self.batch_context
+        if not ctx:
+            return
+        if error:
+            self.batch_context = None
+            self.notify('Common-download mislukt: ' + error, Qgis.Warning)
+            return
+        ctx['downloads']['awv_common'] = path
+        self.downloader.download(ctx['plugin'], self._batch_plugin_finished)
+
+    def _batch_plugin_finished(self, tool_id, path, error):
+        ctx = self.batch_context
+        if not ctx:
+            return
+        try:
+            if error:
+                raise ValueError(error)
+            ctx['downloads'][tool_id] = path
+            job = prepare_batch_job(ctx['library'], ctx['plugin'], ctx['downloads'])
+            self.pending_update = schedule_after_exit(job)
+            self.notify('Common en plugin voorbereid. Sluit QGIS volledig af.', Qgis.Success)
+        except Exception as exc:
+            self.notify('Gecombineerde installatie mislukt: ' + str(exc), Qgis.Warning)
+        finally:
+            for item in ctx['downloads'].values():
+                Path(item).unlink(missing_ok=True)
+            self.batch_context = None
 
     def _download_finished(self, tool_id, path, error):
         """Meld waar het gevalideerde pakket tijdelijk is opgeslagen."""

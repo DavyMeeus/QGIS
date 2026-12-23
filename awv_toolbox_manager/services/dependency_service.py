@@ -99,13 +99,6 @@ def check_tool_dependencies(tool):
     hun afhankelijkheden expliciet geconfigureerd zijn.
     """
 
-    # Zelfupdate van de Toolbox Manager.
-    if tool.get('id') == 'awv_toolbox_manager':
-        return {
-            'ready': True,
-            'details': {}
-        }
-
     # ---------------------------------------------------------
     # 1. Controleer het type van de invoer
     # ---------------------------------------------------------
@@ -113,7 +106,19 @@ def check_tool_dependencies(tool):
         raise TypeError('tool moet een dictionary zijn')
 
     # ---------------------------------------------------------
-    # 2. AWV Topologiecontrole
+    # 2. AWV Toolbox Manager
+    # ---------------------------------------------------------
+    if tool.get('id') == 'awv_toolbox_manager':
+        return {
+            'ready': True,
+            'dependency': None,
+            'details': {
+                'reason': 'Geen aanvullende afhankelijkheden vereist'
+            },
+        }
+
+    # ---------------------------------------------------------
+    # 3. AWV Topologiecontrole
     # ---------------------------------------------------------
     if tool.get('id') == 'awv_topology_checks':
         return {
@@ -125,7 +130,7 @@ def check_tool_dependencies(tool):
         }
 
     # ---------------------------------------------------------
-    # 3. AWV GeoJson import to geopackage
+    # 4. AWV GeoJson import to geopackage
     # ---------------------------------------------------------
     if tool.get('id') == 'typeuri_geopackage':
         return {
@@ -137,7 +142,7 @@ def check_tool_dependencies(tool):
         }
 
     # ---------------------------------------------------------
-    # 4. AWV Export to GeoJson
+    # 5. AWV Export to GeoJson
     # ---------------------------------------------------------
     if tool.get('id') == 'export_non_empty_geojson':
         return {
@@ -149,7 +154,7 @@ def check_tool_dependencies(tool):
         }
 
     # ---------------------------------------------------------
-    # 5. Fietspaden Trimble Geo7X
+    # 6. Fietspaden Trimble Geo7X
     # ---------------------------------------------------------
     if tool.get('id') == 'fietspaden_trimble_geo7x':
         info = inspect_awv_common(check_modules=True)
@@ -161,7 +166,7 @@ def check_tool_dependencies(tool):
         }
 
     # ---------------------------------------------------------
-    # 6. Onbekende plugins blokkeren
+    # 7. Onbekende plugins blokkeren
     # ---------------------------------------------------------
     return {
         'ready': False,

@@ -16,6 +16,7 @@ from qgis.PyQt.QtCore import QUrl
 from qgis.PyQt.QtNetwork import QNetworkRequest
 from qgis.core import QgsNetworkAccessManager
 from .package_service import validate_plugin_zip
+from .common_install_service import validate_common_zip
 
 MAX_BYTES = 100 * 1024 * 1024
 RELEASE_PREFIX = 'https://github.com/DavyMeeus/QGIS/releases/download/'
@@ -37,7 +38,7 @@ class ReleaseDownloadService:
         if not isinstance(tool_id, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', tool_id):
             callback(tool_id, None, 'Ongeldige plugin-ID')
             return
-        if (tool.get('type') != 'plugin' or not isinstance(url, str)
+        if (tool.get('type') not in ('plugin', 'library') or not isinstance(url, str)
                 or not url.startswith(RELEASE_PREFIX) or not url.endswith('.zip')
                 or urlparse(url).query or urlparse(url).fragment
                 or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-fA-F]{64}', digest)):
@@ -95,7 +96,10 @@ class ReleaseDownloadService:
                 raise ValueError('Download is omgeleid naar een niet-toegestane host')
             if state['size'] == 0:
                 raise ValueError('Leeg installatiepakket')
-            validate_plugin_zip(state['path'], tool_id, state['tool']['sha256'])
+            if state['tool']['type'] == 'library':
+                validate_common_zip(state['path'], state['tool']['sha256'])
+            else:
+                validate_plugin_zip(state['path'], tool_id, state['tool']['sha256'])
             state['callback'](tool_id, str(state['path']), None)
         except Exception as exc:
             state['path'].unlink(missing_ok=True)
