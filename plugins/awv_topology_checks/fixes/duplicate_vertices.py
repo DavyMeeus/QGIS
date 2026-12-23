@@ -5,7 +5,7 @@ als de geometrie geldig blijft, het type behouden blijft en de oppervlakte
 niet verandert (relatieve tolerantie 1e-10).
 """
 from qgis.core import QgsGeometry, QgsWkbTypes
-from ..checks.common_checks import xyz
+from awv_common.gis.geometry_checks import xyz
 from ..utils.topology_logger import log, identity, coords
 
 

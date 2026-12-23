@@ -2,8 +2,8 @@
 from qgis.core import QgsGeometry
 from .dangle_checks import check_dangles
 from .ogc_validity import validate_feature
-from .common_checks import duplicate_vertices
-from .line_intersections import line_self_intersections
+from awv_common.gis.geometry_checks import duplicate_vertices
+from awv_common.gis.line_intersections import line_self_intersections
 from ..utils.error_points import report
 from ..utils.topology_logger import log, identity, coords
 

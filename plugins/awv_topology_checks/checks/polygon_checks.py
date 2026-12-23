@@ -1,5 +1,5 @@
 """Polygooncontroles, zonder automatische herstel van self-intersections."""
-from .common_checks import xyz
+from awv_common.gis.geometry_checks import xyz
 from .ogc_validity import validate_feature
 from .polygon_overlaps import check_polygon_overlaps
 from qgis.core import QgsWkbTypes

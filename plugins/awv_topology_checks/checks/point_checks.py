@@ -1,6 +1,6 @@
 """Puntregel: geen identieke XYZ bij gelijke typeURI."""
 from qgis.core import QgsWkbTypes
-from .common_checks import xyz
+from awv_common.gis.geometry_checks import xyz
 from .ogc_validity import validate_feature
 from ..utils.topology_logger import identity, coords, log
 
