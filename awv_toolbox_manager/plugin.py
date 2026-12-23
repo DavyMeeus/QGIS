@@ -20,7 +20,7 @@ from .services.catalog_service import parse_catalog
 from .services.update_service import describe_release
 from .services.installation_service import display_status
 from .services.install_workflow import prepare_update
-from .services.batch_workflow import prepare_batch_job, load_registry, installed_common_version
+from .services.batch_workflow import prepare_batch_job, load_registry, installed_common_version, save_registry_cache, DEFAULT_DEPENDENCIES_URL
 from .services.auto_update_service import schedule_after_exit
 from .utils.version_utils import PREFIX, DEFAULT_CATALOG, DEFAULT_MANIFEST, VERSION, version_tuple
 
@@ -40,6 +40,7 @@ class AWVToolboxManager:
         self.manager_release = None
         self.manager_download_busy = False
         self.batch_context = None
+        self._pending_dependency_tool = None
 
     def initGui(self):
         """Voeg AWV-menu en centrale werkbalk toe en plan updatecontrole."""
@@ -125,6 +126,7 @@ class AWVToolboxManager:
     def check_all(self):
         """Controleer catalogus en optioneel de managerversie."""
         self.check_catalog()
+        self.check_dependencies()
         release = self.settings.value(PREFIX + 'manifest_url', DEFAULT_MANIFEST, type=str).strip()
         if release:
             self.github.request('release', release, self._handle_response)
@@ -133,6 +135,30 @@ class AWVToolboxManager:
         """Haal toolmetadata op zonder plugins te downloaden."""
         url = self.settings.value(PREFIX + 'catalog_url', DEFAULT_CATALOG, type=str).strip()
         self.github.request('catalog', url, self._handle_response)
+
+    def check_dependencies(self):
+        """Haal centraal register op; cache enkel een gevalideerd resultaat."""
+        return self.github.request('dependencies', DEFAULT_DEPENDENCIES_URL,
+                                   self._handle_dependencies)
+
+    def _handle_dependencies(self, kind, data, error):
+        if error:
+            self.notify('Afhankelijkheden niet vernieuwd: ' + error +
+                        '. Laatst geldige lokale configuratie blijft beschikbaar.', Qgis.Warning)
+            self._continue_dependency_install()
+            return
+        try:
+            save_registry_cache(data)
+            self.notify('GitHub-afhankelijkheden bijgewerkt.', Qgis.Success)
+        except (ValueError, TypeError, OSError) as exc:
+            self.notify('Afhankelijkheden ongeldig; cache behouden: ' + str(exc), Qgis.Warning)
+        self._continue_dependency_install()
+
+    def _continue_dependency_install(self):
+        tool = self._pending_dependency_tool
+        self._pending_dependency_tool = None
+        if tool is not None:
+            self._prepare_tool_install(tool)
 
     def _handle_response(self, kind, data, error):
         """Valideer netwerkresultaat en werk de juiste GUI-onderdelen bij."""
@@ -214,6 +240,16 @@ class AWVToolboxManager:
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
         if answer != QMessageBox.StandardButton.Yes:
             return
+        if self.batch_context or self._pending_dependency_tool:
+            self.notify('Er wordt al een installatie voorbereid.', Qgis.Warning)
+            return
+        self._pending_dependency_tool = tool
+        if not self.check_dependencies():
+            self._pending_dependency_tool = None
+            self.notify('Afhankelijkheden worden al opgehaald. Probeer straks opnieuw.', Qgis.Warning)
+
+    def _prepare_tool_install(self, tool):
+        """Gebruik het gevalideerde register na de GitHub-controle."""
         if self.batch_context:
             self.notify('Er wordt al een installatie voorbereid.', Qgis.Warning)
             return

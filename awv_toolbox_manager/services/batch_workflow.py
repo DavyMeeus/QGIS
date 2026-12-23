@@ -9,14 +9,39 @@ from .package_service import validate_plugin_zip
 from .dependency_resolver import validate_registry
 from .installation_service import inspect_plugin
 
+DEFAULT_DEPENDENCIES_URL = (
+    'https://raw.githubusercontent.com/DavyMeeus/QGIS/main/config/dependencies.json'
+)
 REGISTRY_URL = 'config/dependencies.json'
 
 
+def _cache_path():
+    """Cache in het QGIS-profiel, buiten de vervangbare pluginmap."""
+    return Path(QgsApplication.qgisSettingsDirPath()) / 'awv_toolbox_manager' / 'dependencies.json'
+
+
+def save_registry_cache(data):
+    """Valideer vóór opslag; vervang cache atomair."""
+    registry = validate_registry(data)
+    target = _cache_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temp = target.with_suffix('.json.tmp')
+    try:
+        temp.write_text(json.dumps(registry, indent=2, ensure_ascii=False), encoding='utf-8')
+        temp.replace(target)
+    finally:
+        temp.unlink(missing_ok=True)
+    return registry
+
+
 def load_registry():
-    """Fase 2B gebruikt een lokaal, meegeleverd register; geen stilzwijgende fallback."""
-    # Bij ontwikkeling ligt config naast awv_toolbox_manager.
-    base = Path(__file__).resolve().parents[1]
-    path = base / REGISTRY_URL
+    """Gebruik laatst gevalideerde cache, anders de meegeleverde basisconfiguratie.
+
+    Bij een ongeldige cache wordt niet stilzwijgend op oude gegevens teruggevallen.
+    """
+    cached = _cache_path()
+    bundled = Path(__file__).resolve().parents[1] / REGISTRY_URL
+    path = cached if cached.exists() else bundled
     if not path.is_file():
         raise ValueError('dependencies.json ontbreekt: ' + str(path))
     return validate_registry(json.loads(path.read_text(encoding='utf-8')))
