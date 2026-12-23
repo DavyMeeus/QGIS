@@ -2,14 +2,14 @@
   "schema_version": 1,
   "libraries": {
     "awv_common": {
-      "version": "0.1.0",
-      "release_url": "https://github.com/DavyMeeus/QGIS/releases/download/awv-common-v0.1.0/awv_common_v0.1.0.zip",
-      "sha256": "0e1b23a7e9a078df195bc3f6412a004c11ce02a56ec88d7e785e1f4c44db6890"
+      "version": "0.2.0",
+      "release_url": "https://github.com/DavyMeeus/QGIS/releases/download/awv-common-v0.2.0/awv_common_v0.2.0.zip",
+      "sha256": "1b4ad66b91211f95f3cbffafda4f556df3bf611ab311613f65d936f68b999346"
     }
   },
   "plugins": {
     "awv_toolbox_manager": {"requires": {}},
-    "fietspaden_trimble_geo7x": {"requires": {"awv_common": ">=0.1.0,<0.2.0"}},
+    "fietspaden_trimble_geo7x": {"requires": {"awv_common": ">=0.1.0,<=0.2.0"}},
     "awv_topology_checks": {"requires": {}},
     "typeuri_geopackage": {"requires": {}},
     "export_non_empty_geojson": {"requires": {}}
