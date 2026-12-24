@@ -12,9 +12,9 @@
       "id": "awv_topology_checks",
       "name": "AWV Topologiecontrole",
       "type": "plugin",
-      "version": "0.3.5",
-      "release_url": "https://github.com/DavyMeeus/QGIS/releases/download/topologie-v.0.3.5/awv_topology_checks_v.0.3.5.zip",
-      "sha256": "992b15e6a8ed023d1538ee3c1508851c65b2074feebe77629ffc91780be26293"
+      "version": "0.3.6",
+      "release_url": "https://github.com/DavyMeeus/QGIS/releases/download/topologie-v.0.3.6/awv_topology_checks_v.0.3.6.zip",
+      "sha256": "6696e5a9ea04ad8c9bd52a935fbefbd289b75d1d5cb934e1ce117aed6d0ce8d8"
     },
     {
       "id": "export_non_empty_geojson",
