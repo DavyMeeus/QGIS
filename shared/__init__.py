@@ -1,6 +1,6 @@
 """
-AWV Common Library
-Gedeelde Python-functies voor AWV QGIS-plugins.
-"""
+Shared Python packages voor AWV.
 
-__version__ = "0.2.0"
+Deze map bevat gedeelde bibliotheken.
+De versienummers worden beheerd binnen de afzonderlijke pakketten.
+"""
